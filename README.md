@@ -1,17 +1,13 @@
-# Marcilio-001
-Finanças pessoais em HTML, CSS e JavaScript puros. Sem instalação e sem servidor.
+# Cofre Pessoal — Chave Geral
+Registro rápido de depósitos de R$ 100,00, com data e histórico.
 
-## Rodar localmente
-Extraia o zip e abra `index.html` no navegador.
+## Testar
+Extraia o zip e abra `index.html`.
 
-## GitHub Pages
-1. Crie o repositório `Marcilio-001`.
-2. Envie os arquivos para a raiz da branch `main`.
-3. Settings > Pages > Deploy from a branch > `main` / `(root)`.
-4. Acesse `https://SEU-USUARIO.github.io/Marcilio-001/`.
+## Publicar (GitHub Pages)
+Envie todos os arquivos para a raiz de um repositório. Settings > Pages > Deploy from a branch > `main` / `(root)`.
 
-## Vercel
-Add New > Project, importe o repositório, Framework Preset `Other`, sem comando de build, e clique em Deploy.
+## Instalar no Android
+Abra o link no Chrome > menu ⋮ > Instalar app (ou Adicionar à tela inicial).
 
-## Dados
-Ficam só no `localStorage` de cada navegador e endereço. Exporte o backup com frequência e importe no outro aparelho.
+Os dados ficam só no navegador do aparelho. Limpar os dados do site apaga o histórico.

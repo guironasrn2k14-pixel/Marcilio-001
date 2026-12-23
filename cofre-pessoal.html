@@ -1,0 +1,95 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Cofre Pessoal — Chave Geral</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=JetBrains+Mono:wght@500;700&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#0a0c10;--p:#191f2a;--b:#2b3444;--t:#e8edf4;--f:#94a0b3;--v:#10b981;--v2:#34d399;--a:#fbbf24;--m:'JetBrains Mono',monospace}
+*{box-sizing:border-box;touch-action:manipulation}body{margin:0;background:var(--bg);color:var(--t);font:16px/1.4 Inter,system-ui,sans-serif}
+main{max-width:448px;margin:auto;padding:calc(14px + env(safe-area-inset-top)) 16px calc(24px + env(safe-area-inset-bottom));display:grid;gap:14px}
+header,.linha{display:flex;justify-content:space-between;align-items:center;gap:8px}h1{font-size:1.05rem;margin:0}h2{font-size:.95rem;margin:0 0 4px}
+button,input{font:inherit;font-size:16px;color:var(--t);background:var(--p);border:1px solid var(--b);border-radius:8px;padding:10px 12px;min-width:0}button{cursor:pointer}:focus-visible{outline:2px solid var(--v2);outline-offset:3px}
+section{background:linear-gradient(160deg,var(--p),#11151d);border:1px solid var(--b);border-radius:14px;padding:16px;box-shadow:inset 0 1px 0 #ffffff12,inset 0 -8px 20px #0006}
+.mono{font-family:var(--m)}#total{font:700 2.1rem var(--m);color:var(--v2)}small{color:var(--f)}#resta{color:var(--a)}
+#bateria{display:grid;grid-template-columns:repeat(20,1fr);gap:3px;margin:12px 0;padding:6px;border:1px solid var(--b);border-radius:8px;background:#07090c}
+#bateria i{height:30px;border-radius:2px;background:#1d2430;transition:background .3s,box-shadow .3s}#bateria i.on{background:var(--v);box-shadow:0 0 8px var(--v)}
+.painel{text-align:center}
+#chave{display:block;width:140px;height:220px;margin:14px auto;padding:0;position:relative;border-radius:16px;background:#080a0e;border:3px solid #3a4558;box-shadow:inset 0 10px 24px #000,0 6px 0 #05070a}
+#alav{position:absolute;left:18px;right:18px;bottom:14px;height:96px;border-radius:10px;background:linear-gradient(#566177,#2c3443);border:1px solid #6b778e;box-shadow:0 8px 14px #000a;display:grid;place-items:center;font:700 .9rem var(--m);transition:transform .45s cubic-bezier(.34,1.56,.64,1),background .25s}
+#chave.on #alav{transform:translateY(-94px);background:linear-gradient(var(--v2),var(--v));color:#03251a;box-shadow:0 0 26px var(--v)}
+#led{font:700 .85rem var(--m);color:var(--a)}#led::before{content:'';display:inline-block;width:9px;height:9px;border-radius:50%;background:currentColor;box-shadow:0 0 9px currentColor;margin-right:8px}#led.on{color:var(--v2)}
+ul{list-style:none;margin:0;padding:0}li{display:flex;justify-content:space-between;align-items:center;gap:6px;padding:10px 0;border-top:1px solid var(--b);font-family:var(--m);font-size:.85rem}li b{color:var(--v2);margin-left:auto}li button{padding:6px 8px;font-size:.8rem}
+dialog{width:min(380px,92vw);color:var(--t);background:var(--p);border:1px solid var(--b);border-radius:14px}dialog::backdrop{background:#000b}form{display:grid;gap:12px}label{display:grid;gap:4px}#erro{color:var(--a);margin:0}#ok{background:var(--v);color:#03251a;font-weight:700}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head><body><main>
+<header><h1>Cofre Pessoal — Chave Geral</h1><button id="som"></button></header>
+<section><div class="linha"><small>Guardado</small><button id="meta" class="mono"></button></div>
+<div id="total"></div><div id="bateria" role="progressbar" aria-label="Progresso da meta" aria-valuemin="0" aria-valuemax="100"></div>
+<div class="linha mono"><span id="pct"></span><span id="resta"></span></div></section>
+<section class="painel"><h2>Disjuntor principal</h2><small>Cada acionamento guarda R$ 100,00</small>
+<button id="chave" aria-label="Guardar 100 reais"><span id="alav">+100</span></button><div id="led" aria-live="polite">PRONTO</div></section>
+<section><h2>Histórico de depósitos</h2><ul id="hist"></ul></section>
+</main>
+<dialog id="dlg"><form id="form" novalidate><h2 id="titulo"></h2><p id="texto"></p>
+<label id="lv">Valor (R$)<input id="valor" inputmode="decimal"></label><label id="ld">Data<input id="data" type="date"></label>
+<p id="erro" role="alert"></p><div class="linha"><button type="button" id="cancelar">Cancelar</button><button id="ok"></button></div></form></dialog>
+<script>
+'use strict';
+const $=s=>document.querySelector(s),CHAVE='cofre-pessoal';
+const brl=c=>(c/100).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+const dataBR=d=>d.split('-').reverse().join('/');
+const hoje=()=>{const d=new Date();return new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10)};
+const inteiro=v=>Number.isSafeInteger(v)&&v>0;
+let db={meta:200000,som:true,itens:[]},podeSalvar=true,ocupado=false,audio,acao;
+try{const t=localStorage.getItem(CHAVE);if(t){const d=JSON.parse(t);
+  if(!inteiro(d.meta)||!Array.isArray(d.itens)||!d.itens.every(x=>inteiro(x.valor)&&/^\d{4}-\d{2}-\d{2}$/.test(x.data)))throw 0;db=d;}}
+catch(e){podeSalvar=false}
+function render(){
+  const total=db.itens.reduce((s,x)=>s+x.valor,0),p=Math.floor(total/db.meta*100);
+  $('#total').textContent=brl(total);$('#meta').textContent='Meta '+brl(db.meta);
+  $('#pct').textContent=p+'% carregado';$('#resta').textContent=total>=db.meta?'Meta atingida':'Faltam '+brl(db.meta-total);
+  [...$('#bateria').children].forEach((s,i)=>s.className=i<Math.floor(total/db.meta*20)?'on':'');
+  $('#bateria').setAttribute('aria-valuenow',Math.min(p,100));
+  $('#som').textContent=db.som?'Som ligado':'Som desligado';
+  $('#hist').innerHTML=db.itens.map((x,i)=>({x,i})).sort((a,b)=>b.x.data.localeCompare(a.x.data)||b.i-a.i).map(({x,i})=>`<li><span>${dataBR(x.data)}</span><b>+ ${brl(x.valor)}</b><button data-i="${i}" data-a="editar">Editar</button><button data-i="${i}" data-a="excluir">Excluir</button></li>`).join('')||'<li>Nenhum depósito ainda. Acione a chave.</li>';
+}
+function salvar(){render();try{if(!podeSalvar)throw 0;localStorage.setItem(CHAVE,JSON.stringify(db))}catch(e){$('#led').textContent='ERRO AO SALVAR'}}
+function clique(freq,dur,vol){
+  if(!db.som)return;
+  try{audio=audio||new (window.AudioContext||window.webkitAudioContext)();audio.resume();
+    const o=audio.createOscillator(),g=audio.createGain(),t=audio.currentTime;
+    o.type='square';o.frequency.setValueAtTime(freq,t);o.frequency.exponentialRampToValueAtTime(freq/4,t+dur);
+    g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+dur);
+    o.connect(g).connect(audio.destination);o.start(t);o.stop(t+dur);}catch(e){}
+}
+$('#chave').onclick=()=>{
+  if(ocupado)return;ocupado=true;
+  $('#chave').classList.add('on');$('#led').textContent='ATIVO';$('#led').className='on';
+  clique(900,.06,.35);if(navigator.vibrate)navigator.vibrate(30);
+  db.itens.push({valor:10000,data:hoje()});salvar();
+  setTimeout(()=>{$('#chave').classList.remove('on');$('#led').className='';if($('#led').textContent==='ATIVO')$('#led').textContent='PRONTO';clique(300,.12,.12);ocupado=false},750);
+};
+function abrir(titulo,botao,{texto='',valor,data},fn){
+  acao=fn;$('#titulo').textContent=titulo;$('#ok').textContent=botao;$('#texto').textContent=texto;$('#erro').textContent='';
+  $('#lv').hidden=valor===undefined;$('#ld').hidden=data===undefined;
+  $('#valor').value=valor?(valor/100).toFixed(2).replace('.',','):'';$('#data').value=data||'';$('#dlg').showModal();
+}
+$('#form').onsubmit=e=>{
+  e.preventDefault();const t=$('#valor').value.trim();let v=0,d=$('#data').value;
+  if(!$('#lv').hidden){
+    if(/^(\d{1,3}(\.\d{3})+|\d+)(,\d{1,2})?$/.test(t))v=Math.round(Number(t.replace(/\./g,'').replace(',','.'))*100);
+    if(!inteiro(v)){$('#erro').textContent='Informe um valor como 1.500,00.';return}
+  }
+  if(!$('#ld').hidden&&!d){$('#erro').textContent='Escolha a data.';return}
+  acao(v,d);$('#dlg').close();salvar();
+};
+$('#cancelar').onclick=()=>$('#dlg').close();
+$('#meta').onclick=()=>abrir('Alterar meta','Salvar meta',{valor:db.meta},v=>db.meta=v);
+$('#hist').onclick=e=>{
+  const {a,i}=e.target.dataset;if(!a)return;const x=db.itens[i];
+  if(a==='editar')abrir('Editar depósito','Salvar',x,(v,d)=>Object.assign(x,{valor:v,data:d}));
+  else abrir('Excluir depósito?','Excluir',{texto:`${brl(x.valor)} em ${dataBR(x.data)}`},()=>db.itens.splice(i,1));
+};
+$('#som').onclick=()=>{db.som=!db.som;salvar()};
+$('#bateria').innerHTML='<i></i>'.repeat(20);render();
+if(!podeSalvar)$('#led').textContent='DADOS ILEGÍVEIS';
+</script></body></html>

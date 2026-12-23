@@ -1,0 +1,23 @@
+<!doctype html><html lang="pt-BR" data-tema="escuro"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Marcilio-001 | Finanças</title><link rel="stylesheet" href="./style.css"></head><body>
+<header><h1>Marcilio-001</h1><div class="mes"><button id="ant" aria-label="Mês anterior">‹</button><strong id="mes"></strong><button id="prox" aria-label="Próximo mês">›</button></div><button id="tema">Tema</button></header>
+<main>
+<section id="cards"></section>
+<section class="graficos"><article><h2>Despesas por categoria</h2><div id="rosca"></div></article><article><h2>Receitas x despesas (6 meses)</h2><div id="barras"></div></article></section>
+<article><div class="topo"><h2>Metas do mês</h2><button id="abrirMetas">Definir metas</button></div><div id="metas"></div></article>
+<article><h2>Lançamentos</h2><div class="filtros"><input id="busca" type="search" placeholder="Buscar descrição" aria-label="Buscar"><select id="fTipo" aria-label="Tipo"><option value="">Todos os tipos</option><option value="receita">Receitas</option><option value="despesa">Despesas</option></select><select id="fCat" aria-label="Categoria"></select><select id="fStatus" aria-label="Status"><option value="">Todos os status</option><option>Pago</option><option>Pendente</option></select></div><ul id="lista"></ul></article>
+<div class="backup"><button id="csv">Exportar CSV</button><button id="exportar">Exportar backup</button><button id="importar">Importar backup</button><input id="arquivo" type="file" accept=".json,application/json" hidden></div>
+</main>
+<button id="novo">+ Novo lançamento</button>
+<dialog id="dlg"><form id="form" novalidate><h2 id="titulo"></h2>
+<label>Descrição<input name="desc" maxlength="80"></label>
+<label>Valor (R$)<input name="valor" inputmode="decimal" placeholder="1.234,56"></label>
+<label>Tipo<select name="tipo"><option value="despesa">Despesa</option><option value="receita">Receita</option></select></label>
+<label>Categoria<select name="cat"></select></label>
+<label>Forma de pagamento<select name="forma"><option>Pix</option><option>Cartão de Crédito</option><option>Débito</option><option>Dinheiro</option><option>Boleto</option></select></label>
+<label>Data<input name="data" inputmode="numeric" placeholder="DD/MM/AAAA" maxlength="10"></label>
+<label>Status<select name="status"><option>Pago</option><option>Pendente</option></select></label>
+<label class="fixo"><input type="checkbox" name="fixo"> Fixo: repetir nos próximos 11 meses</label>
+<p id="erro" role="alert"></p><div class="acoes"><button type="button" data-fechar>Cancelar</button><button class="principal">Salvar</button></div></form></dialog>
+<dialog id="dlgMetas"><form id="formMetas" novalidate><h2>Limite mensal por categoria</h2><div id="camposMetas"></div><p id="erroMetas" role="alert"></p><div class="acoes"><button type="button" data-fechar>Cancelar</button><button class="principal">Salvar metas</button></div></form></dialog>
+<div id="toast" role="status"></div>
+<script src="./app.js"></script></body></html>
